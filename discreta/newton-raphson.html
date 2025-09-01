@@ -119,6 +119,36 @@
           Donde f(x) es la función y f'(x) es su derivada.
         </div>
       </div>
+      
+      <div class="mt-4 p-4 bg-gray-700 rounded-lg">
+        <h3 class="font-semibold text-green-400 mb-2">Funciones soportadas para derivación automática:</h3>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm text-gray-300">
+          <div>
+            <strong>Polinomios:</strong><br>
+            • x^n → n*x^(n-1)<br>
+            • k*x^n → k*n*x^(n-1)<br>
+            • π*x^n → π*n*x^(n-1)
+          </div>
+          <div>
+            <strong>Funciones trigonométricas:</strong><br>
+            • sin(x) → cos(x)<br>
+            • cos(x) → -sin(x)<br>
+            • tan(x) → 1/cos(x)²
+          </div>
+          <div>
+            <strong>Otras funciones:</strong><br>
+            • sqrt(x) → 1/(2*sqrt(x))<br>
+            • log(x) → 1/x<br>
+            • e^x → e^x
+          </div>
+          <div>
+            <strong>Constantes:</strong><br>
+            • π (pi) - número pi<br>
+            • e - número de Euler<br>
+            • Números enteros y decimales
+          </div>
+        </div>
+      </div>
     </div>
 
     <!-- Formulario -->
@@ -150,16 +180,26 @@
             <label for="derivative" class="block text-sm font-medium text-gray-300 mb-2">
               Derivada f'(x):
             </label>
-            <input 
-              type="text" 
-              id="derivative" 
-              name="derivative" 
-              value="2*x" 
-              class="w-full px-4 py-3 bg-gray-700 border border-gray-600 rounded-lg text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-              placeholder="Ej: 2*x, 3*x^2 - 1"
-            >
+            <div class="flex gap-2">
+              <input 
+                type="text" 
+                id="derivative" 
+                name="derivative" 
+                value="2*x" 
+                class="flex-1 px-4 py-3 bg-gray-700 border border-gray-600 rounded-lg text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                placeholder="Ej: 2*x, 3*x^2 - 1"
+              >
+              <button 
+                type="button" 
+                id="autoDerivative" 
+                class="px-4 py-3 bg-gradient-to-r from-green-600 to-green-700 hover:from-green-700 hover:to-green-800 text-white font-semibold rounded-lg transition-all duration-200 transform hover:scale-105 shadow-lg"
+                title="Calcular derivada automáticamente"
+              >
+                🔄
+              </button>
+            </div>
             <p class="text-xs text-gray-400 mt-1">
-              Derivada de la función f(x)
+              Derivada de la función f(x) - Usa el botón 🔄 para cálculo automático
             </p>
           </div>
 

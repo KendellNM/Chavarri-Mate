@@ -22,6 +22,126 @@ function buildUserFunction(expression) {
     }
 }
 
+// Función para calcular automáticamente la derivada
+function calculateDerivative(expression) {
+    try {
+        // Simplificar la expresión
+        let expr = expression.trim().toLowerCase();
+        
+        // Reglas básicas de derivación
+        // 1. Derivada de x^n es n*x^(n-1)
+        expr = expr.replace(/(\d+)\*x\^(\d+)/g, (match, coef, power) => {
+            const newCoef = parseInt(coef) * parseInt(power);
+            const newPower = parseInt(power) - 1;
+            if (newPower === 0) return newCoef.toString();
+            if (newPower === 1) return `${newCoef}*x`;
+            return `${newCoef}*x^${newPower}`;
+        });
+        
+        // 2. Derivada de x^n (sin coeficiente)
+        expr = expr.replace(/x\^(\d+)/g, (match, power) => {
+            const newPower = parseInt(power) - 1;
+            if (newPower === 0) return '1';
+            if (newPower === 1) return `${power}*x`;
+            return `${power}*x^${newPower}`;
+        });
+        
+        // 3. Derivada de x (sin exponente)
+        expr = expr.replace(/(?<!\^)x(?!\^)/g, '1');
+        
+        // 4. Derivada de constantes
+        expr = expr.replace(/(\d+)(?!\*x|\*)/g, '0');
+        
+        // 5. Derivada de sin(x)
+        expr = expr.replace(/sin\(x\)/g, 'cos(x)');
+        
+        // 6. Derivada de cos(x)
+        expr = expr.replace(/cos\(x\)/g, '-sin(x)');
+        
+        // 7. Derivada de tan(x)
+        expr = expr.replace(/tan\(x\)/g, '1/cos(x)^2');
+        
+        // 8. Derivada de sqrt(x)
+        expr = expr.replace(/sqrt\(x\)/g, '1/(2*sqrt(x))');
+        
+        // 9. Derivada de log(x)
+        expr = expr.replace(/log\(x\)/g, '1/x');
+        
+        // 10. Derivada de e^x
+        expr = expr.replace(/e\^x/g, 'e^x');
+        
+        // 11. Derivada de π*x
+        expr = expr.replace(/pi\*x/g, 'pi');
+        
+        // 12. Derivada de π*x^n
+        expr = expr.replace(/pi\*x\^(\d+)/g, (match, power) => {
+            const newPower = parseInt(power) - 1;
+            if (newPower === 0) return 'pi';
+            if (newPower === 1) return `${power}*pi*x`;
+            return `${power}*pi*x^${newPower}`;
+        });
+        
+        // 13. Derivada de e*x
+        expr = expr.replace(/e\*x/g, 'e');
+        
+        // 14. Derivada de e*x^n
+        expr = expr.replace(/e\*x\^(\d+)/g, (match, power) => {
+            const newPower = parseInt(power) - 1;
+            if (newPower === 0) return 'e';
+            if (newPower === 1) return `${power}*e*x`;
+            return `${power}*e*x^${newPower}`;
+        });
+        
+        // 15. Derivada de constantes multiplicadas por x
+        expr = expr.replace(/(\d+)\*x(?!\^)/g, '$1');
+        
+        // 16. Derivada de constantes multiplicadas por x^n
+        expr = expr.replace(/(\d+)\*x\^(\d+)/g, (match, coef, power) => {
+            const newCoef = parseInt(coef) * parseInt(power);
+            const newPower = parseInt(power) - 1;
+            if (newPower === 0) return newCoef.toString();
+            if (newPower === 1) return `${newCoef}*x`;
+            return `${newCoef}*x^${newPower}`;
+        });
+        
+        // Limpiar expresiones como 0*x, 1*x, etc.
+        expr = expr.replace(/0\*[^+-\s]+/g, '0');
+        expr = expr.replace(/1\*x/g, 'x');
+        expr = expr.replace(/x\*1/g, 'x');
+        
+        // Limpiar términos con 0
+        expr = expr.replace(/\+0/g, '');
+        expr = expr.replace(/0\+/g, '');
+        expr = expr.replace(/^-0$/, '0');
+        
+        // Si la expresión está vacía o solo tiene 0, retornar '0'
+        if (!expr || expr === '0') return '0';
+        
+        return expr;
+    } catch (error) {
+        console.warn('Error al calcular derivada automática:', error);
+        return expression; // Retornar la expresión original si hay error
+    }
+}
+
+// Función para detectar si se puede calcular la derivada automáticamente
+function canCalculateDerivative(expression) {
+    const supportedPatterns = [
+        /\d*\*?x\^\d+/, // x^n o k*x^n
+        /x(?!\^)/,       // x (sin exponente)
+        /sin\(x\)/,       // sin(x)
+        /cos\(x\)/,       // cos(x)
+        /tan\(x\)/,       // tan(x)
+        /sqrt\(x\)/,      // sqrt(x)
+        /log\(x\)/,       // log(x)
+        /e\^x/,          // e^x
+        /pi\*x/,         // π*x
+        /pi\*x\^\d+/     // π*x^n
+    ];
+    
+    return supportedPatterns.some(pattern => pattern.test(expression.toLowerCase()));
+}
+
 function formatNumber(num) {
     if (Math.abs(num) < 1e-10) return '0.0000000000';
     return num.toFixed(10);
@@ -275,14 +395,14 @@ function onSubmit(event) {
     
     try {
         const functionStr = document.getElementById('function').value;
-        const derivativeStr = document.getElementById('derivative').value;
+        let derivativeStr = document.getElementById('derivative').value;
         const x0 = parseFloat(document.getElementById('initialValue').value);
         const tolerance = parseFloat(document.getElementById('tolerance').value);
         const maxIterations = parseInt(document.getElementById('maxIterations').value);
         
         // Validaciones
-        if (!functionStr || !derivativeStr) {
-            throw new Error('Por favor, ingresa tanto la función como su derivada.');
+        if (!functionStr) {
+            throw new Error('Por favor, ingresa la función.');
         }
         
         if (isNaN(x0)) {
@@ -295,6 +415,18 @@ function onSubmit(event) {
         
         if (maxIterations <= 0) {
             throw new Error('El número máximo de iteraciones debe ser mayor que cero.');
+        }
+        
+        // Si no se ingresó derivada, intentar calcular automáticamente
+        if (!derivativeStr && canCalculateDerivative(functionStr)) {
+            derivativeStr = calculateDerivative(functionStr);
+            document.getElementById('derivative').value = derivativeStr;
+            console.log('Derivada calculada automáticamente:', derivativeStr);
+        }
+        
+        // Si aún no hay derivada, mostrar error
+        if (!derivativeStr) {
+            throw new Error('No se pudo calcular la derivada automáticamente. Por favor, ingresa la derivada manualmente.');
         }
         
         // Construir funciones
@@ -395,6 +527,7 @@ const summaryCode = `function renderSummary(result, f, df, x0, tolerance) {
 document.addEventListener('DOMContentLoaded', function() {
     const form = document.getElementById('newton-form');
     const resetBtn = document.getElementById('reset');
+    const autoDerivativeBtn = document.getElementById('autoDerivative');
     
     if (form) {
         form.addEventListener('submit', onSubmit);
@@ -415,6 +548,36 @@ document.addEventListener('DOMContentLoaded', function() {
             if (canvas) {
                 const ctx = canvas.getContext('2d');
                 ctx.clearRect(0, 0, canvas.width, canvas.height);
+            }
+        });
+    }
+    
+    if (autoDerivativeBtn) {
+        autoDerivativeBtn.addEventListener('click', function() {
+            const functionStr = document.getElementById('function').value.trim();
+            const derivativeInput = document.getElementById('derivative');
+            
+            if (!functionStr) {
+                alert('Por favor, ingresa primero la función f(x)');
+                return;
+            }
+            
+            if (canCalculateDerivative(functionStr)) {
+                const derivative = calculateDerivative(functionStr);
+                derivativeInput.value = derivative;
+                
+                // Mostrar notificación de éxito
+                const notification = document.createElement('div');
+                notification.className = 'fixed top-4 right-4 bg-green-600 text-white px-6 py-3 rounded-lg shadow-lg z-50';
+                notification.textContent = `✅ Derivada calculada: ${derivative}`;
+                document.body.appendChild(notification);
+                
+                // Remover notificación después de 3 segundos
+                setTimeout(() => {
+                    notification.remove();
+                }, 3000);
+            } else {
+                alert('No se puede calcular automáticamente la derivada para esta función. Por favor, ingrésala manualmente.');
             }
         });
     }
