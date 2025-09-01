@@ -1,0 +1,722 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sistema de Punto Flotante - Proyectos de Discreta</title>
+  <!-- Fuente moderna y legible -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <!-- Carga de Tailwind CSS para un diseño ágil y moderno -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    /* Estilos personalizados para un toque único */
+    .bg-gradient-header {
+      background: linear-gradient(135deg, #0f172a, #1e293b);
+    }
+    
+    /* ANIMACIÓN DE FONDO */
+    body {
+      position: relative;
+      overflow-x: hidden;
+      overflow-y: scroll;
+    }
+
+    body::before {
+      content: '';
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(225deg, #0f172a, #1e293b, #475569, #1e293b);
+      background-size: 400% 400%;
+      z-index: -1;
+      animation: gradient-animation 25s ease infinite;
+    }
+
+    @keyframes gradient-animation {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+
+    /* FIGURITAS DE FONDO */
+    .bg-pattern {
+      position: relative;
+    }
+
+    .bg-pattern::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background-image: 
+        radial-gradient(circle at 20% 80%, rgba(139, 92, 246, 0.1) 0%, transparent 50%),
+        radial-gradient(circle at 80% 20%, rgba(59, 130, 246, 0.1) 0%, transparent 50%),
+        radial-gradient(circle at 40% 40%, rgba(16, 185, 129, 0.1) 0%, transparent 50%),
+        radial-gradient(circle at 90% 90%, rgba(245, 158, 11, 0.1) 0%, transparent 50%);
+      z-index: -1;
+    }
+
+    /* FIGURITAS FLOTANTES */
+    .floating-shapes {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: -1;
+    }
+
+    .shape {
+      position: absolute;
+      opacity: 0.1;
+      animation: float 6s ease-in-out infinite;
+    }
+
+    .shape:nth-child(1) {
+      top: 10%;
+      left: 10%;
+      width: 60px;
+      height: 60px;
+      background: linear-gradient(45deg, #8b5cf6, #a855f7);
+      border-radius: 50%;
+      animation-delay: 0s;
+    }
+
+    .shape:nth-child(2) {
+      top: 20%;
+      right: 15%;
+      width: 40px;
+      height: 40px;
+      background: linear-gradient(45deg, #3b82f6, #60a5fa);
+      border-radius: 50%;
+      animation-delay: 1s;
+    }
+
+    .shape:nth-child(3) {
+      bottom: 30%;
+      left: 20%;
+      width: 50px;
+      height: 50px;
+      background: linear-gradient(45deg, #10b981, #34d399);
+      border-radius: 50%;
+      animation-delay: 2s;
+    }
+
+    .shape:nth-child(4) {
+      bottom: 20%;
+      right: 25%;
+      width: 35px;
+      height: 35px;
+      background: linear-gradient(45deg, #f59e0b, #fbbf24);
+      border-radius: 50%;
+      animation-delay: 3s;
+    }
+
+    .shape:nth-child(5) {
+      top: 60%;
+      left: 5%;
+      width: 45px;
+      height: 45px;
+      background: linear-gradient(45deg, #ef4444, #f87171);
+      border-radius: 50%;
+      animation-delay: 4s;
+    }
+
+    .shape:nth-child(6) {
+      top: 40%;
+      right: 5%;
+      width: 30px;
+      height: 30px;
+      background: linear-gradient(45deg, #8b5cf6, #c084fc);
+      border-radius: 50%;
+      animation-delay: 5s;
+    }
+
+    @keyframes float {
+      0%, 100% {
+        transform: translateY(0px) rotate(0deg);
+      }
+      50% {
+        transform: translateY(-20px) rotate(180deg);
+      }
+    }
+
+    /* CURSOR POINTER PARA ELEMENTOS INTERACTIVOS */
+    .form-card, .result-card {
+      cursor: pointer;
+    }
+
+    .btn-primary, .btn-secondary {
+      cursor: pointer;
+    }
+
+    /* Estilo de la barra de desplazamiento */
+    ::-webkit-scrollbar {
+        width: 8px;
+    }
+    ::-webkit-scrollbar-track {
+        background: #1e293b;
+    }
+    ::-webkit-scrollbar-thumb {
+        background: #475569;
+        border-radius: 4px;
+    }
+  </style>
+</head>
+<body class="bg-gray-950 font-inter text-gray-200 antialiased overflow-x-hidden">
+  
+  <!-- Figuritas flotantes de fondo -->
+  <div class="floating-shapes">
+    <div class="shape"></div>
+    <div class="shape"></div>
+    <div class="shape"></div>
+    <div class="shape"></div>
+    <div class="shape"></div>
+    <div class="shape"></div>
+  </div>
+  
+  <!-- Encabezado con un gradiente oscuro y elegante -->
+  <header class="bg-gradient-header text-white py-16 shadow-2xl bg-pattern">
+    <div class="container mx-auto px-6">
+      <nav class="mb-4">
+        <a href="index.html" class="text-gray-300 hover:text-white transition-colors duration-300 ease-in-out font-medium">
+          ← Volver al Inicio
+        </a>
+      </nav>
+      <div class="text-center">
+        <h1 class="text-4xl sm:text-5xl md:text-6xl font-bold mb-4 tracking-tight cursor-pointer" 
+            id="mainTitle" 
+            title="Clic derecho para ver la lógica del sistema de punto flotante">
+          Sistema de Punto Flotante
+        </h1>
+        <p class="text-xl sm:text-2xl font-light opacity-90">
+          Calcula representaciones en punto flotante F(b,t,m,M) con análisis detallado
+        </p>
+      </div>
+    </div>
+  </header>
+
+  <main class="py-20 z-10 relative bg-pattern">
+    <div class="container mx-auto px-6">
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 xl:gap-12">
+        
+        <!-- Formulario -->
+        <div class="form-card bg-gray-800 p-8 rounded-xl shadow-lg border border-gray-700 transition-all duration-300 ease-in-out hover:shadow-2xl">
+          <h2 class="text-3xl font-bold text-gray-100 mb-6">Parámetros del Sistema F(b,t,m,M)</h2>
+          <form id="floating-point-form" class="space-y-6">
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div>
+                <label for="base" class="block text-gray-300 font-medium mb-2">Base (b)</label>
+                <input id="base" name="base" type="number" value="2" min="2" max="16" 
+                       class="w-full px-4 py-3 bg-gray-700 border border-gray-600 rounded-lg text-gray-200 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition-all duration-300" />
+              </div>
+              <div>
+                <label for="precision" class="block text-gray-300 font-medium mb-2">Precisión (t)</label>
+                <input id="precision" name="precision" type="number" value="3" min="1" max="10" 
+                       class="w-full px-4 py-3 bg-gray-700 border border-gray-600 rounded-lg text-gray-200 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition-all duration-300" />
+              </div>
+            </div>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div>
+                <label for="minExp" class="block text-gray-300 font-medium mb-2">Exp. mínimo (m)</label>
+                <input id="minExp" name="minExp" type="number" value="-1" 
+                       class="w-full px-4 py-3 bg-gray-700 border border-gray-600 rounded-lg text-gray-200 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition-all duration-300" />
+              </div>
+              <div>
+                <label for="maxExp" class="block text-gray-300 font-medium mb-2">Exp. máximo (M)</label>
+                <input id="maxExp" name="maxExp" type="number" value="1" 
+                       class="w-full px-4 py-3 bg-gray-700 border border-gray-600 rounded-lg text-gray-200 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition-all duration-300" />
+              </div>
+            </div>
+            
+            <div>
+              <label for="number" class="block text-gray-300 font-medium mb-2">Número a convertir</label>
+              <input id="number" name="number" type="number" step="any" value="0.75" 
+                     class="w-full px-4 py-3 bg-gray-700 border border-gray-600 rounded-lg text-gray-200 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition-all duration-300" />
+            </div>
+            
+            <div class="flex flex-col sm:flex-row gap-4 pt-4">
+              <button type="submit" class="btn-primary flex-1 bg-indigo-600 text-white font-medium py-3 px-8 rounded-lg transition-all duration-300 ease-in-out hover:bg-indigo-700 hover:shadow-lg hover:scale-105">
+                Calcular
+              </button>
+              <button type="button" id="reset" class="btn-secondary flex-1 bg-orange-600 text-white font-medium py-3 px-8 rounded-lg transition-all duration-300 ease-in-out hover:bg-orange-700 hover:shadow-lg hover:scale-105">
+                Limpiar
+              </button>
+            </div>
+          </form>
+        </div>
+
+        <!-- Resultados -->
+        <div class="space-y-6">
+          
+          <!-- Resumen -->
+          <div class="result-card bg-gray-800 p-6 rounded-xl shadow-lg border border-gray-700 transition-all duration-300 ease-in-out hover:shadow-2xl">
+            <h2 class="text-2xl font-bold text-gray-100 mb-4">Resultado</h2>
+            <div id="summary" class="bg-gray-700 rounded-lg p-4 border-l-4 border-indigo-500"></div>
+          </div>
+
+          <!-- Conversión de Bases -->
+          <div class="result-card bg-gray-800 p-6 rounded-xl shadow-lg border border-gray-700 transition-all duration-300 ease-in-out hover:shadow-2xl">
+            <h2 class="text-2xl font-bold text-gray-100 mb-4 cursor-pointer" 
+                id="conversionTitle" 
+                title="Clic derecho para ver la lógica de conversión de bases">Conversión de Bases</h2>
+            <div class="bg-gray-700 rounded-lg p-4">
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+                              <div>
+                <label for="baseFrom" class="block text-gray-300 font-medium mb-2">Base de origen</label>
+                <input id="baseFrom" name="baseFrom" type="number" min="2" max="36" value="2" 
+                       class="w-full px-4 py-3 bg-gray-600 border border-gray-500 rounded-lg text-gray-200 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition-all duration-300" readonly />
+                <p class="text-xs text-gray-400 mt-1">Se sincroniza con la base del sistema F(b,t,m,M)</p>
+              </div>
+                <div>
+                  <label for="baseTo" class="block text-gray-300 font-medium mb-2">Base de destino</label>
+                  <input id="baseTo" name="baseTo" type="number" min="2" max="36" value="5" 
+                         class="w-full px-4 py-3 bg-gray-600 border border-gray-500 rounded-lg text-gray-200 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition-all duration-300" />
+                </div>
+              </div>
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                              <div>
+                <label for="numberToConvert" class="block text-gray-300 font-medium mb-2">Número a convertir</label>
+                <input id="numberToConvert" name="numberToConvert" type="text" placeholder="Se llena automáticamente con el resultado del cálculo" 
+                       class="w-full px-4 py-3 bg-gray-600 border border-gray-500 rounded-lg text-gray-200 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition-all duration-300" readonly />
+                <p class="text-xs text-gray-400 mt-1">Se llena automáticamente con el número calculado arriba</p>
+              </div>
+                <div class="flex items-end">
+                  <button type="button" id="convertBase" class="w-full bg-purple-600 text-white font-medium py-3 px-6 rounded-lg transition-all duration-300 ease-in-out hover:bg-purple-700 hover:shadow-lg hover:scale-105">
+                    Convertir
+                  </button>
+                </div>
+              </div>
+              <div id="conversionResult" class="mt-4 p-3 bg-gray-600 rounded-lg hidden">
+                <div class="text-center">
+                  <span class="text-gray-300 font-medium">Resultado: </span>
+                  <span id="convertedNumber" class="text-2xl font-bold text-purple-400 font-mono"></span>
+                </div>
+              </div>
+              <div class="mt-4 p-3 bg-gray-600 rounded-lg">
+                <div class="text-xs text-gray-400 space-y-1">
+                  <div><strong>Bases comunes:</strong></div>
+                  <div>• <span class="text-blue-400">2</span>: Binario (0,1)</div>
+                  <div>• <span class="text-green-400">5</span>: Quinario (0,1,2,3,4)</div>
+                  <div>• <span class="text-yellow-400">8</span>: Octal (0-7)</div>
+                  <div>• <span class="text-purple-400">10</span>: Decimal (0-9)</div>
+                  <div>• <span class="text-orange-400">16</span>: Hexadecimal (0-9,A-F)</div>
+                  <div>• <span class="text-red-400">Otros</span>: Bases 2-36 (0-9,A-Z)</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <footer class="bg-gray-900 text-gray-400 py-8 text-center mt-24">
+    <div class="container mx-auto px-6">
+      <p>Métodos Numéricos - Docente: Joel Chavarri Becerra - Sistemas - 2025</p>
+    </div>
+  </footer>
+  <!-- Modal para mostrar código fuente -->
+  <div id="codeModal" class="fixed inset-0 bg-black bg-opacity-50 hidden z-50 flex items-center justify-center p-4">
+    <div class="bg-gray-800 rounded-xl shadow-2xl max-w-4xl w-full max-h-[90vh] overflow-hidden">
+      <div class="bg-gray-700 px-6 py-4 flex justify-between items-center">
+        <h3 class="text-xl font-bold text-gray-200" id="modalTitle">Código Fuente</h3>
+        <button onclick="closeCodeModal()" class="text-gray-400 hover:text-white text-2xl">&times;</button>
+      </div>
+      <div class="p-6 overflow-auto max-h-[calc(90vh-120px)]">
+        <div class="mb-4">
+          <span class="text-sm text-gray-400" id="modalLocation"></span>
+        </div>
+        <pre class="bg-gray-900 p-4 rounded-lg text-sm text-green-400 overflow-x-auto" id="modalCode"></pre>
+      </div>
+    </div>
+  </div>
+
+  <script src="punto-flotante.js"></script>
+  <script>
+    // Función para mostrar el modal de código
+    function showCodeModal(title, location, code) {
+      document.getElementById('modalTitle').textContent = title;
+      document.getElementById('modalLocation').textContent = location;
+      document.getElementById('modalCode').textContent = code;
+      document.getElementById('codeModal').classList.remove('hidden');
+    }
+
+    // Función para cerrar el modal
+    function closeCodeModal() {
+      document.getElementById('codeModal').classList.add('hidden');
+    }
+
+    // Cerrar modal al hacer clic fuera de él
+    document.getElementById('codeModal').addEventListener('click', function(e) {
+      if (e.target === this) {
+        closeCodeModal();
+      }
+    });
+
+    // Cerrar modal con Escape
+    document.addEventListener('keydown', function(e) {
+      if (e.key === 'Escape') {
+        closeCodeModal();
+      }
+    });
+
+    // Agregar event listeners para clic derecho en elementos específicos
+    document.addEventListener('DOMContentLoaded', function() {
+      // Lógica del sistema de punto flotante
+      const puntoFlotanteLogic = `SISTEMA DE PUNTO FLOTANTE F(b,t,m,M) - EXPLICACIÓN LÓGICA
+
+1. DEFINICIÓN DEL SISTEMA:
+   • F(b,t,m,M) donde:
+     - b = base del sistema (2, 10, 16, etc.)
+     - t = precisión (número de dígitos en la mantisa)
+     - m = exponente mínimo
+     - M = exponente máximo
+
+2. REPRESENTACIÓN DE NÚMEROS:
+   • Formato: ±0.d₁d₂...dₜ × b^e
+   • dᵢ son dígitos en base b (0 ≤ dᵢ < b)
+   • e es el exponente (m ≤ e ≤ M)
+   • La mantisa está normalizada: 1/b ≤ mantisa < 1
+
+3. CÁLCULO DE PROPIEDADES:
+   • Total de elementos = 1 + Σ(2 × (b-1) × b^(t-1)) para e = m hasta M
+   • Número máximo = (1 - b^(-t)) × b^M
+   • Número mínimo representable = b^(m-1)
+   • Precisión de la máquina (ε) = b^(1-t)
+
+4. ERRORES DE APROXIMACIÓN:
+   • Error de truncamiento ≤ b^(-t+1)
+   • Error de redondeo ≤ 0.5 × b^(-t+1)
+
+5. CONDICIONES DE CONVERGENCIA:
+   • Overflow: |x| > número máximo
+   • Underflow: 0 < |x| < número mínimo representable
+   • Números muy pequeños se consideran como 0`;
+
+      // Código principal de punto flotante
+      const puntoFlotanteCode = `// Calcular propiedades del sistema de punto flotante
+function calcularPuntoFlotante() {
+  const base = parseInt(document.getElementById('base').value);
+  const precision = parseInt(document.getElementById('precision').value);
+  const minExp = parseInt(document.getElementById('minExp').value);
+  const maxExp = parseInt(document.getElementById('maxExp').value);
+  const number = parseFloat(document.getElementById('number').value);
+  
+  // Validaciones
+  if (base < 2) {
+    showError('La base debe ser mayor o igual a 2');
+    return;
+  }
+  
+  if (precision < 1) {
+    showError('El número de dígitos de la mantisa debe ser mayor o igual a 1');
+    return;
+  }
+  
+  if (minExp >= maxExp) {
+    showError('El exponente mínimo debe ser menor que el máximo');
+    return;
+  }
+  
+  try {
+    // Calcular cantidad de elementos
+    let totalElementos = 1; // Incluye el cero
+    
+    for (let e = minExp; e <= maxExp; e++) {
+      const numerosPorExponente = 2 * (base - 1) * Math.pow(base, precision - 1);
+      totalElementos += numerosPorExponente;
+    }
+    
+    // Calcular número más grande (overflow)
+    const maximo = (1 - Math.pow(base, -precision)) * Math.pow(base, maxExp);
+    
+    // Calcular número más pequeño representable (β^(m-1))
+    const minimoRepresentable = Math.pow(base, minExp - 1);
+    
+    // Calcular precisión de la máquina (epsilon)
+    const epsilon = Math.pow(base, 1 - precision);
+    
+    // Calcular errores de truncamiento y redondeo
+    const errorTruncamiento = calcularErrorTruncamiento(base, precision);
+    const errorRedondeo = calcularErrorRedondeo(base, precision);
+    
+    // Convertir el número a punto flotante en el sistema
+    const numeroConvertido = convertirAPuntoFlotante(number, base, precision, minExp, maxExp);
+    
+    // Verificar si hay overflow o underflow
+    let estadoNumero = '';
+    if (Math.abs(number) > maximo) {
+      estadoNumero = 'OVERFLOW';
+    } else if (Math.abs(number) > 0 && Math.abs(number) < minimoRepresentable) {
+      estadoNumero = 'UNDERFLOW';
+    } else if (Math.abs(number) < minimoRepresentable) {
+      estadoNumero = 'Considerado como 0';
+    } else {
+      estadoNumero = 'Representable';
+    }
+    
+    // Actualizar la interfaz con todos los resultados...
+  } catch (error) {
+    showError('Error en el cálculo: ' + error.message);
+  }
+}`;
+
+      // Código de conversión a punto flotante
+      const puntoFlotanteConversionCode = `// Función para convertir un número a punto flotante en el sistema F(b,t,m,M)
+function convertirAPuntoFlotante(numero, base, precision, minExp, maxExp) {
+  if (numero === 0) return '0';
+  
+  const signo = numero < 0 ? '-' : '';
+  numero = Math.abs(numero);
+  
+  // Encontrar el exponente inicial
+  let exponente = Math.floor(Math.log(numero) / Math.log(base));
+  
+  // Si el número es menor que 1, el exponente será negativo
+  if (numero < 1) {
+    exponente = Math.floor(Math.log(numero) / Math.log(base));
+  }
+  
+  // Calcular la mantisa inicial
+  let mantisa = numero / Math.pow(base, exponente);
+  
+  // Normalizar la mantisa (debe estar entre 1/base y 1)
+  while (mantisa >= 1) {
+    mantisa = mantisa / base;
+    exponente++;
+  }
+  
+  // Asegurar que la mantisa esté en el rango correcto (≥ 1/base)
+  while (mantisa < 1/base && mantisa > 0) {
+    mantisa = mantisa * base;
+    exponente--;
+  }
+  
+  // Ajustar el exponente al rango permitido
+  if (exponente < minExp) {
+    const factor = Math.pow(base, minExp - exponente);
+    mantisa = mantisa / factor;
+    exponente = minExp;
+  } else if (exponente > maxExp) {
+    const factor = Math.pow(base, exponente - maxExp);
+    mantisa = mantisa * factor;
+    exponente = maxExp;
+  }
+  
+  // Convertir la mantisa a la base especificada
+  let mantisaStr = '';
+  let temp = mantisa;
+  
+  for (let i = 0; i < precision; i++) {
+    temp = temp * base;
+    const digito = Math.floor(temp);
+    mantisaStr += digito.toString(base).toUpperCase();
+    temp = temp - digito;
+  }
+  
+  // Eliminar ceros innecesarios al final
+  while (mantisaStr.endsWith('0') && mantisaStr.length > 1) {
+    mantisaStr = mantisaStr.slice(0, -1);
+  }
+  
+  return \`\${signo}0.\${mantisaStr} × \${base}^\${exponente}\`;
+}`;
+
+      // Código de errores de aproximación
+      const erroresCode = `// Función para calcular error de truncamiento
+function calcularErrorTruncamiento(base, precision) {
+  // ERTRUNC ≤ b^(-k+1) donde k es el número de dígitos
+  return Math.pow(base, -precision + 1);
+}
+
+// Función para calcular error de redondeo
+function calcularErrorRedondeo(base, precision) {
+  // ERARRED ≤ 0.5 × b^(-k+1) donde k es el número de dígitos
+  return 0.5 * Math.pow(base, -precision + 1);
+}`;
+
+      // Lógica de conversión de bases
+      const conversionLogic = `CONVERSIÓN DE BASES - EXPLICACIÓN LÓGICA \n\n`;
+
+      // Código de conversión de bases
+      const conversionCode = `// Función para convertir entre bases
+function convertirBase(numero, baseOrigen, baseDestino) {
+  // Convertir primero a decimal
+  const decimal = convertirADecimal(numero, baseOrigen);
+  
+  // Luego convertir de decimal a la base destino
+  return convertirDeDecimal(decimal, baseDestino);
+}
+
+// Convertir de cualquier base a decimal
+function convertirADecimal(numero, base) {
+  const partes = numero.toString().split('.');
+  let entero = 0;
+  let decimal = 0;
+  
+  // Parte entera
+  for (let i = 0; i < partes[0].length; i++) {
+    const digito = parseInt(partes[0][i], base);
+    entero += digito * Math.pow(base, partes[0].length - 1 - i);
+  }
+  
+  // Parte decimal
+  if (partes[1]) {
+    for (let i = 0; i < partes[1].length; i++) {
+      const digito = parseInt(partes[1][i], base);
+      decimal += digito * Math.pow(base, -(i + 1));
+    }
+  }
+  
+  return entero + decimal;
+}
+
+// Convertir de decimal a cualquier base
+function convertirDeDecimal(decimal, base) {
+  const entero = Math.floor(decimal);
+  const fraccion = decimal - entero;
+  
+  // Convertir parte entera
+  let enteroBase = '';
+  let temp = entero;
+  
+  if (temp === 0) enteroBase = '0';
+  else {
+    while (temp > 0) {
+      const residuo = temp % base;
+      enteroBase = residuo.toString(base).toUpperCase() + enteroBase;
+      temp = Math.floor(temp / base);
+    }
+  }
+  
+  // Convertir parte decimal
+  let fraccionBase = '';
+  let tempFraccion = fraccion;
+  const maxPrecision = 10;
+  
+  for (let i = 0; i < maxPrecision && tempFraccion > 0; i++) {
+    tempFraccion *= base;
+    const digito = Math.floor(tempFraccion);
+    fraccionBase += digito.toString(base).toUpperCase();
+    tempFraccion -= digito;
+  }
+  
+  return fraccionBase ? \`\${enteroBase}.\${fraccionBase}\` : enteroBase;
+}`;
+
+      // Agregar event listeners para clic derecho
+      const summary = document.getElementById('summary');
+      if (summary) {
+        summary.addEventListener('contextmenu', function(e) {
+          e.preventDefault();
+          const combinedContent = puntoFlotanteLogic + '\n\n' + '='.repeat(80) + '\n\n' + 'IMPLEMENTACIÓN EN CÓDIGO:\n\n' + puntoFlotanteCode;
+          showCodeModal(
+            'Sistema de Punto Flotante: Lógica + Implementación',
+            'Archivo: punto-flotante.js, Líneas: 25-120',
+            combinedContent
+          );
+        });
+      }
+
+      const form = document.getElementById('floating-point-form');
+      if (form) {
+        form.addEventListener('contextmenu', function(e) {
+          e.preventDefault();
+          showCodeModal(
+            'Conversión a Punto Flotante',
+            'Archivo: punto-flotante.js, Líneas: 122-180',
+            puntoFlotanteConversionCode
+          );
+        });
+      }
+
+      // Event listener para el título principal
+      const mainTitle = document.getElementById('mainTitle');
+      if (mainTitle) {
+        mainTitle.addEventListener('contextmenu', function(e) {
+          e.preventDefault();
+          const combinedContent = puntoFlotanteLogic + '\n\n' + '='.repeat(80) + '\n\n' + 'IMPLEMENTACIÓN EN CÓDIGO:\n\n' + puntoFlotanteCode;
+          showCodeModal(
+            'Sistema de Punto Flotante: Lógica + Implementación',
+            'Archivo: punto-flotante.js, Líneas: 25-120',
+            combinedContent
+          );
+        });
+      }
+
+      // Event listener para el título de conversión de bases
+      const conversionTitle = document.getElementById('conversionTitle');
+      if (conversionTitle) {
+        conversionTitle.addEventListener('contextmenu', function(e) {
+          e.preventDefault();
+          const combinedContent = conversionLogic + '\n\n' + '='.repeat(80) + '\n\n' + 'IMPLEMENTACIÓN EN CÓDIGO:\n\n' + conversionCode;
+          showCodeModal(
+            'Conversión de Bases: Lógica + Implementación',
+            'Archivo: punto-flotante.js, Líneas: 200-280',
+            combinedContent
+          );
+        });
+      }
+
+             // Agregar para la sección de información adicional
+       const infoSection = document.querySelector('.result-card:last-child');
+       if (infoSection) {
+         infoSection.addEventListener('contextmenu', function(e) {
+           e.preventDefault();
+           showCodeModal(
+             'Cálculo de Errores de Aproximación',
+             'Archivo: punto-flotante.js, Líneas: 15-25',
+             erroresCode
+           );
+         });
+       }
+
+       // Event listener para la sección de conversión de bases (no solo el título)
+       const conversionSection = document.querySelector('#conversionTitle').closest('.result-card');
+       if (conversionSection) {
+         conversionSection.addEventListener('contextmenu', function(e) {
+           // Solo mostrar el modal si no se hizo clic en el título (que ya tiene su propio listener)
+           if (e.target.id !== 'conversionTitle') {
+             e.preventDefault();
+             const combinedContent = conversionLogic + '\n\n' + '='.repeat(80) + '\n\n' + 'IMPLEMENTACIÓN EN CÓDIGO:\n\n' + conversionCode;
+             showCodeModal(
+               'Conversión de Bases: Lógica + Implementación',
+               'Archivo: punto-flotante.js, Líneas: 200-280',
+               combinedContent
+             );
+           }
+         });
+       }
+
+       // Función para sincronizar la base de origen y el número a convertir
+       function sincronizarCamposConversion() {
+         const base = document.getElementById('base').value;
+         const number = document.getElementById('number').value;
+         
+         // Sincronizar base de origen
+         document.getElementById('baseFrom').value = base;
+         
+         // Llenar número a convertir con el número original (no el resultado)
+         document.getElementById('numberToConvert').value = number;
+       }
+
+       // Sincronizar cuando cambien los parámetros del sistema
+       document.getElementById('base').addEventListener('input', sincronizarCamposConversion);
+       document.getElementById('number').addEventListener('input', sincronizarCamposConversion);
+
+       // Sincronizar al cargar la página
+       sincronizarCamposConversion();
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Calculadora de Errores - Proyectos de Discreta</title>
+  <!-- Fuente moderna y legible -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <!-- Carga de Tailwind CSS para un diseño ágil y moderno -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    /* Estilos personalizados para un toque único */
+    .bg-gradient-header {
+      background: linear-gradient(135deg, #0f172a, #1e293b);
+    }
+    
+    /* ANIMACIÓN DE FONDO */
+    body {
+      position: relative;
+      overflow-x: hidden;
+      overflow-y: scroll;
+    }
+
+    body::before {
+      content: '';
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(225deg, #0f172a, #1e293b, #475569, #1e293b);
+      background-size: 400% 400%;
+      z-index: -1;
+      animation: gradient-animation 25s ease infinite;
+    }
+
+    @keyframes gradient-animation {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+
+    /* FIGURITAS DE FONDO */
+    .bg-pattern {
+      position: relative;
+    }
+
+    .bg-pattern::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background-image: 
+        radial-gradient(circle at 20% 80%, rgba(139, 92, 246, 0.1) 0%, transparent 50%),
+        radial-gradient(circle at 80% 20%, rgba(59, 130, 246, 0.1) 0%, transparent 50%),
+        radial-gradient(circle at 40% 40%, rgba(16, 185, 129, 0.1) 0%, transparent 50%),
+        radial-gradient(circle at 90% 90%, rgba(245, 158, 11, 0.1) 0%, transparent 50%);
+      z-index: -1;
+    }
+
+    /* FIGURITAS FLOTANTES */
+    .floating-shapes {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: -1;
+    }
+
+    .shape {
+      position: absolute;
+      opacity: 0.1;
+      animation: float 6s ease-in-out infinite;
+    }
+
+    .shape:nth-child(1) {
+      top: 10%;
+      left: 10%;
+      width: 60px;
+      height: 60px;
+      background: linear-gradient(45deg, #8b5cf6, #a855f7);
+      border-radius: 50%;
+      animation-delay: 0s;
+    }
+
+    .shape:nth-child(2) {
+      top: 20%;
+      right: 15%;
+      width: 40px;
+      height: 40px;
+      background: linear-gradient(45deg, #3b82f6, #60a5fa);
+      border-radius: 50%;
+      animation-delay: 1s;
+    }
+
+    .shape:nth-child(3) {
+      bottom: 30%;
+      left: 20%;
+      width: 50px;
+      height: 50px;
+      background: linear-gradient(45deg, #10b981, #34d399);
+      border-radius: 50%;
+      animation-delay: 2s;
+    }
+
+    .shape:nth-child(4) {
+      bottom: 20%;
+      right: 25%;
+      width: 35px;
+      height: 35px;
+      background: linear-gradient(45deg, #f59e0b, #fbbf24);
+      border-radius: 50%;
+      animation-delay: 3s;
+    }
+
+    .shape:nth-child(5) {
+      top: 60%;
+      left: 5%;
+      width: 45px;
+      height: 45px;
+      background: linear-gradient(45deg, #ef4444, #f87171);
+      border-radius: 50%;
+      animation-delay: 4s;
+    }
+
+    .shape:nth-child(6) {
+      top: 40%;
+      right: 5%;
+      width: 30px;
+      height: 30px;
+      background: linear-gradient(45deg, #8b5cf6, #c084fc);
+      border-radius: 50%;
+      animation-delay: 5s;
+    }
+
+    @keyframes float {
+      0%, 100% {
+        transform: translateY(0px) rotate(0deg);
+      }
+      50% {
+        transform: translateY(-20px) rotate(180deg);
+      }
+    }
+
+    /* CURSOR POINTER PARA ELEMENTOS INTERACTIVOS */
+    .form-card, .result-card {
+      cursor: pointer;
+    }
+
+    .btn-primary, .btn-secondary {
+      cursor: pointer;
+    }
+
+    /* Estilo de la barra de desplazamiento */
+    ::-webkit-scrollbar {
+        width: 8px;
+    }
+    ::-webkit-scrollbar-track {
+        background: #1e293b;
+    }
+    ::-webkit-scrollbar-thumb {
+        background: #475569;
+        border-radius: 4px;
+    }
+  </style>
+</head>
+<body class="bg-gray-950 font-inter text-gray-200 antialiased overflow-x-hidden">
+  
+  <!-- Figuritas flotantes de fondo -->
+  <div class="floating-shapes">
+    <div class="shape"></div>
+    <div class="shape"></div>
+    <div class="shape"></div>
+    <div class="shape"></div>
+    <div class="shape"></div>
+    <div class="shape"></div>
+  </div>
+  
+  <!-- Encabezado con un gradiente oscuro y elegante -->
+  <header class="bg-gradient-header text-white py-16 shadow-2xl bg-pattern">
+    <div class="container mx-auto px-6">
+      <nav class="mb-4">
+        <a href="index.html" class="text-gray-300 hover:text-white transition-colors duration-300 ease-in-out font-medium">
+          ← Volver al Inicio
+        </a>
+      </nav>
+      <div class="text-center">
+        <h1 class="text-4xl sm:text-5xl md:text-6xl font-bold mb-4 tracking-tight">
+          Calculadora de Errores
+        </h1>
+        <p class="text-xl sm:text-2xl font-light opacity-90">
+          Calcula errores absolutos, relativos y porcentuales entre valores reales y aproximados
+        </p>
+      </div>
+    </div>
+  </header>
+
+  <main class="py-20 z-10 relative bg-pattern">
+    <div class="container mx-auto px-6">
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 xl:gap-12">
+        
+        <!-- Formulario -->
+        <div class="form-card bg-gray-800 p-8 rounded-xl shadow-lg border border-gray-700 transition-all duration-300 ease-in-out hover:shadow-2xl">
+          <h2 class="text-3xl font-bold text-gray-100 mb-6">Valores de Entrada</h2>
+          <form id="errors-form" class="space-y-6">
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div>
+                <label for="trueValue" class="block text-gray-300 font-medium mb-2">Valor Real (Vr)</label>
+                <input id="trueValue" name="trueValue" type="number" step="any" value="3.14159" 
+                       class="w-full px-4 py-3 bg-gray-700 border border-gray-600 rounded-lg text-gray-200 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition-all duration-300" />
+              </div>
+              <div>
+                <label for="approxValue" class="block text-gray-300 font-medium mb-2">Valor Aproximado (Va)</label>
+                <input id="approxValue" name="approxValue" type="number" step="any" value="3.14" 
+                       class="w-full px-4 py-3 bg-gray-700 border border-gray-600 rounded-lg text-gray-200 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition-all duration-300" />
+              </div>
+            </div>
+            
+            <div class="flex flex-col sm:flex-row gap-4 pt-4">
+              <button type="submit" class="btn-primary flex-1 bg-indigo-600 text-white font-medium py-3 px-8 rounded-lg transition-all duration-300 ease-in-out hover:bg-indigo-700 hover:shadow-lg hover:scale-105">
+                Calcular
+              </button>
+              <button type="button" id="reset" class="btn-secondary flex-1 bg-orange-600 text-white font-medium py-3 px-8 rounded-lg transition-all duration-300 ease-in-out hover:bg-orange-700 hover:shadow-lg hover:scale-105">
+                Limpiar
+              </button>
+            </div>
+          </form>
+        </div>
+
+        <!-- Resultados -->
+        <div class="space-y-6">
+          
+          <!-- Resumen -->
+          <div class="result-card bg-gray-800 p-6 rounded-xl shadow-lg border border-gray-700 transition-all duration-300 ease-in-out hover:shadow-2xl">
+            <h2 class="text-2xl font-bold text-gray-100 mb-4">Resultado</h2>
+            <div id="summary" class="bg-gray-700 rounded-lg p-4 border-l-4 border-indigo-500"></div>
+          </div>
+
+          <!-- Información sobre Errores -->
+          <div class="result-card bg-gray-800 p-6 rounded-xl shadow-lg border border-gray-700 transition-all duration-300 ease-in-out hover:shadow-2xl">
+            <h2 class="text-2xl font-bold text-gray-100 mb-4">Información sobre Errores</h2>
+            <div class="bg-gray-700 rounded-lg p-4 space-y-3">
+              <div>
+                <h3 class="text-lg font-semibold text-gray-200 mb-2">Tipos de Error</h3>
+                <ul class="text-gray-300 text-sm space-y-2">
+                  <li>• <strong>Error Absoluto:</strong> Ea = |Vr - Va|</li>
+                  <li>• <strong>Error Relativo:</strong> Er = |Ea / Vr|</li>
+                  <li>• <strong>Error Porcentual:</strong> Ep = Er × 100%</li>
+                </ul>
+              </div>
+              <div>
+                <h3 class="text-lg font-semibold text-gray-200 mb-2">Interpretación</h3>
+                <p class="text-gray-300 text-sm">
+                  El error absoluto mide la diferencia directa entre el valor real y el aproximado. 
+                  El error relativo y porcentual proporcionan una medida de la precisión relativa.
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <footer class="bg-gray-900 text-gray-400 py-8 text-center mt-24">
+    <div class="container mx-auto px-6">
+      <p>Métodos Numéricos - Docente: Joel Chavarri Becerra - Sistemas - 2025</p>
+    </div>
+  </footer>
+
+  <!-- Modal para mostrar código fuente -->
+  <div id="codeModal" class="fixed inset-0 bg-black bg-opacity-50 hidden z-50 flex items-center justify-center p-4">
+    <div class="bg-gray-800 rounded-xl shadow-2xl max-w-4xl w-full max-h-[90vh] overflow-hidden">
+      <div class="bg-gray-700 px-6 py-4 flex justify-between items-center">
+        <h3 class="text-xl font-bold text-gray-200" id="modalTitle">Código Fuente</h3>
+        <button onclick="closeCodeModal()" class="text-gray-400 hover:text-white text-2xl">&times;</button>
+      </div>
+      <div class="p-6 overflow-auto max-h-[calc(90vh-120px)]">
+        <div class="mb-4">
+          <span class="text-sm text-gray-400" id="modalLocation"></span>
+        </div>
+        <pre class="bg-gray-900 p-4 rounded-lg text-sm text-green-400 overflow-x-auto" id="modalCode"></pre>
+      </div>
+    </div>
+  </div>
+
+  <script src="errores.js"></script>
+  <script>
+    // Función para mostrar el modal de código
+    function showCodeModal(title, location, code) {
+      document.getElementById('modalTitle').textContent = title;
+      document.getElementById('modalLocation').textContent = location;
+      document.getElementById('modalCode').textContent = code;
+      document.getElementById('codeModal').classList.remove('hidden');
+    }
+
+    // Función para cerrar el modal
+    function closeCodeModal() {
+      document.getElementById('codeModal').classList.add('hidden');
+    }
+
+    // Cerrar modal al hacer clic fuera de él
+    document.getElementById('codeModal').addEventListener('click', function(e) {
+      if (e.target === this) {
+        closeCodeModal();
+      }
+    });
+
+    // Cerrar modal con Escape
+    document.addEventListener('keydown', function(e) {
+      if (e.key === 'Escape') {
+        closeCodeModal();
+      }
+    });
+
+    // Agregar event listeners para clic derecho en elementos específicos
+    document.addEventListener('DOMContentLoaded', function() {
+      // Código principal de cálculo de errores
+      const erroresCode = `// Calcular errores
+function calculateErrors() {
+  const valorVerdadero = parseFloat(document.getElementById('trueValue').value);
+  const valorAproximado = parseFloat(document.getElementById('approxValue').value);
+
+  // Validaciones
+  if (isNaN(valorVerdadero)) {
+    showError('Por favor ingrese un valor verdadero válido');
+    return;
+  }
+
+  if (isNaN(valorAproximado)) {
+    showError('Por favor ingrese un valor aproximado válido');
+    return;
+  }
+
+  if (valorVerdadero === 0) {
+    showError('El valor verdadero no puede ser cero para calcular el error relativo');
+    return;
+  }
+
+  try {
+    // Calcular errores
+    const errorAbsoluto = Math.abs(valorVerdadero - valorAproximado);
+    const errorRelativo = errorAbsoluto / Math.abs(valorVerdadero);
+    const errorPorcentual = errorRelativo * 100;
+
+    // Actualizar la interfaz
+    const summaryDiv = document.getElementById('summary');
+    summaryDiv.innerHTML = \`
+      <div class="space-y-3">
+        <div class="flex justify-between items-center">
+          <span class="font-semibold text-gray-300">Error Absoluto:</span>
+          <span class="text-red-400 font-mono">\${formatNumber(errorAbsoluto)}</span>
+        </div>
+        <div class="flex justify-between items-center">
+          <span class="font-semibold text-gray-300">Error Relativo:</span>
+          <span class="text-orange-400 font-mono">\${formatNumber(errorRelativo)}</span>
+        </div>
+        <div class="flex justify-between items-center">
+          <span class="font-semibold text-gray-300">Error Porcentual:</span>
+          <span class="text-yellow-400 font-mono">\${formatNumber(errorPorcentual)}%</span>
+        </div>
+        <div class="mt-4 p-3 bg-gray-600 rounded-lg">
+          <div class="text-sm text-gray-300">
+            <strong>Fórmulas utilizadas:</strong><br>
+            • Error Absoluto = |Vr - Va|<br>
+            • Error Relativo = |Ea / Vr|<br>
+            • Error Porcentual = Er × 100%
+          </div>
+        </div>
+      </div>
+    \`;
+
+    clearError();
+
+  } catch (error) {
+    showError('Error en el cálculo: ' + error.message);
+  }
+}`;
+
+      // Código de formateo de números
+      const formatCode = `// Función para formatear números
+function formatNumber(x) {
+  return Number(x).toLocaleString('es-ES', { maximumFractionDigits: 11 });
+}`;
+
+      // Código de manejo de errores
+      const errorHandlingCode = `// Mostrar error
+function showError(message) {
+  const summaryDiv = document.getElementById('summary');
+  summaryDiv.innerHTML = \`<div class="text-red-400 font-semibold">\${message}</div>\`;
+}
+
+// Limpiar error
+function clearError() {
+  // Los errores se muestran en el mismo div que los resultados
+  // No necesitamos limpiar nada específico aquí
+}
+
+// Resetear formulario
+function resetErrors() {
+  document.getElementById('errors-form').reset();
+  document.getElementById('summary').innerHTML = '';
+  clearError();
+}`;
+
+      // Agregar event listeners para clic derecho
+      const summary = document.getElementById('summary');
+      if (summary) {
+        summary.addEventListener('contextmenu', function(e) {
+          e.preventDefault();
+          showCodeModal(
+            'Cálculo de Errores - Lógica Principal',
+            'Archivo: errores.js, Líneas: 8-60',
+            erroresCode
+          );
+        });
+      }
+
+      const form = document.getElementById('errors-form');
+      if (form) {
+        form.addEventListener('contextmenu', function(e) {
+          e.preventDefault();
+          showCodeModal(
+            'Formateo de Números',
+            'Archivo: errores.js, Líneas: 3-5',
+            formatCode
+          );
+        });
+      }
+
+      // Agregar para la sección de información sobre errores
+      const infoSection = document.querySelector('.result-card:last-child');
+      if (infoSection) {
+        infoSection.addEventListener('contextmenu', function(e) {
+          e.preventDefault();
+          showCodeModal(
+            'Manejo de Errores y Validación',
+            'Archivo: errores.js, Líneas: 62-75',
+            errorHandlingCode
+          );
+        });
+      }
+    });
+  </script>
+</body>
+</html>
