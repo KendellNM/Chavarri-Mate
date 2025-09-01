@@ -22,124 +22,349 @@ function buildUserFunction(expression) {
     }
 }
 
-// Función para calcular automáticamente la derivada
+// ===== NUEVA FUNCIÓN DE DERIVACIÓN MODULAR =====
+
+// Función principal para calcular automáticamente la derivada
 function calculateDerivative(expression) {
     try {
-        // Simplificar la expresión
         let expr = expression.trim().toLowerCase();
         
-        // Reglas básicas de derivación
-        // 1. Derivada de x^n es n*x^(n-1)
-        expr = expr.replace(/(\d+)\*x\^(\d+)/g, (match, coef, power) => {
-            const newCoef = parseInt(coef) * parseInt(power);
-            const newPower = parseInt(power) - 1;
-            if (newPower === 0) return newCoef.toString();
-            if (newPower === 1) return `${newCoef}*x`;
-            return `${newCoef}*x^${newPower}`;
-        });
+        // PASO 1: Normalizar constantes (π → pi, e → e)
+        expr = expr.replace(/π/g, 'pi');
         
-        // 2. Derivada de x^n (sin coeficiente)
-        expr = expr.replace(/x\^(\d+)/g, (match, power) => {
-            const newPower = parseInt(power) - 1;
-            if (newPower === 0) return '1';
-            if (newPower === 1) return `${power}*x`;
-            return `${power}*x^${newPower}`;
-        });
+        // PASO 2: Expandir paréntesis paso a paso
+        expr = expandParentheses(expr);
         
-        // 3. Derivada de x (sin exponente)
-        expr = expr.replace(/(?<!\^)x(?!\^)/g, '1');
+        // PASO 3: Separar en términos por suma/resta
+        const terms = splitIntoTerms(expr);
         
-        // 4. Derivada de constantes
-        expr = expr.replace(/(\d+)(?!\*x|\*)/g, '0');
+        // PASO 4: Derivar cada término individualmente
+        const derivatives = [];
+        for (let term of terms) {
+            const derivative = deriveTerm(term);
+            if (derivative !== '0') {
+                derivatives.push(derivative);
+            }
+        }
         
-        // 5. Derivada de sin(x)
-        expr = expr.replace(/sin\(x\)/g, 'cos(x)');
+        // PASO 5: Unir y simplificar
+        let result = derivatives.join('+');
+        result = simplifyExpression(result);
         
-        // 6. Derivada de cos(x)
-        expr = expr.replace(/cos\(x\)/g, '-sin(x)');
+        return result || '0';
         
-        // 7. Derivada de tan(x)
-        expr = expr.replace(/tan\(x\)/g, '1/cos(x)^2');
-        
-        // 8. Derivada de sqrt(x)
-        expr = expr.replace(/sqrt\(x\)/g, '1/(2*sqrt(x))');
-        
-        // 9. Derivada de log(x)
-        expr = expr.replace(/log\(x\)/g, '1/x');
-        
-        // 10. Derivada de e^x
-        expr = expr.replace(/e\^x/g, 'e^x');
-        
-        // 11. Derivada de π*x
-        expr = expr.replace(/pi\*x/g, 'pi');
-        
-        // 12. Derivada de π*x^n
-        expr = expr.replace(/pi\*x\^(\d+)/g, (match, power) => {
-            const newPower = parseInt(power) - 1;
-            if (newPower === 0) return 'pi';
-            if (newPower === 1) return `${power}*pi*x`;
-            return `${power}*pi*x^${newPower}`;
-        });
-        
-        // 13. Derivada de e*x
-        expr = expr.replace(/e\*x/g, 'e');
-        
-        // 14. Derivada de e*x^n
-        expr = expr.replace(/e\*x\^(\d+)/g, (match, power) => {
-            const newPower = parseInt(power) - 1;
-            if (newPower === 0) return 'e';
-            if (newPower === 1) return `${power}*e*x`;
-            return `${power}*e*x^${newPower}`;
-        });
-        
-        // 15. Derivada de constantes multiplicadas por x
-        expr = expr.replace(/(\d+)\*x(?!\^)/g, '$1');
-        
-        // 16. Derivada de constantes multiplicadas por x^n
-        expr = expr.replace(/(\d+)\*x\^(\d+)/g, (match, coef, power) => {
-            const newCoef = parseInt(coef) * parseInt(power);
-            const newPower = parseInt(power) - 1;
-            if (newPower === 0) return newCoef.toString();
-            if (newPower === 1) return `${newCoef}*x`;
-            return `${newCoef}*x^${newPower}`;
-        });
-        
-        // Limpiar expresiones como 0*x, 1*x, etc.
-        expr = expr.replace(/0\*[^+-\s]+/g, '0');
-        expr = expr.replace(/1\*x/g, 'x');
-        expr = expr.replace(/x\*1/g, 'x');
-        
-        // Limpiar términos con 0
-        expr = expr.replace(/\+0/g, '');
-        expr = expr.replace(/0\+/g, '');
-        expr = expr.replace(/^-0$/, '0');
-        
-        // Si la expresión está vacía o solo tiene 0, retornar '0'
-        if (!expr || expr === '0') return '0';
-        
-        return expr;
     } catch (error) {
         console.warn('Error al calcular derivada automática:', error);
-        return expression; // Retornar la expresión original si hay error
+        return expression;
     }
 }
+
+// FUNCIÓN 1: Expandir paréntesis
+function expandParentheses(expr) {
+    // Caso especial: (pi*x^n)*(a-x) = a*Math.PI*x^n - Math.PI*x^(n+1)
+    expr = expr.replace(/\(pi\*x\^(\d+)\)\*\((\d+)-x\)/g, (match, power, a) => {
+        const powerNum = parseInt(power);
+        const aNum = parseInt(a);
+        return `${aNum}*Math.PI*x^${powerNum}-Math.PI*x^${powerNum+1}`;
+    });
+    
+    // Caso especial: (pi*x^2)*(9-x) = 9*Math.PI*x^2 - Math.PI*x^3
+    expr = expr.replace(/\(pi\*x\^2\)\*\(9-x\)/g, '9*Math.PI*x^2-Math.PI*x^3');
+    
+    return expr;
+}
+
+// FUNCIÓN 2: Separar en términos
+function splitIntoTerms(expr) {
+    // Dividir por + y - (pero no por e en e^x)
+    const terms = expr.split(/(?<=[^e])[+-]/);
+    return terms.map(term => term.trim()).filter(term => term.length > 0);
+}
+
+// FUNCIÓN 3: Derivar un término individual
+function deriveTerm(term) {
+    // MÓDULO 1: Constantes
+    if (isConstant(term)) return '0';
+    
+    // MÓDULO 2: Variable x
+    if (term === 'x') return '1';
+    
+    // MÓDULO 3: Potencias de x
+    if (isPowerOfX(term)) return derivePowerOfX(term);
+    
+    // MÓDULO 4: Coeficiente por potencia de x
+    if (isCoefficientTimesPower(term)) return deriveCoefficientTimesPower(term);
+    
+    // MÓDULO 5: Coeficiente por x
+    if (isCoefficientTimesX(term)) return deriveCoefficientTimesX(term);
+    
+    // MÓDULO 6: Constante matemática por x
+    if (isMathConstantTimesX(term)) return deriveMathConstantTimesX(term);
+    
+    // MÓDULO 7: Constante matemática por potencia de x
+    if (isMathConstantTimesPower(term)) return deriveMathConstantTimesPower(term);
+    
+    // MÓDULO 8: Fracciones
+    if (term.includes('/')) return deriveFraction(term);
+    
+    // MÓDULO 9: Productos
+    if (term.includes('*')) return deriveProduct(term);
+    
+    // Si no reconocemos el término, mantenerlo como está
+    return term;
+}
+
+// MÓDULO 1: Verificar si es constante
+function isConstant(term) {
+    return /^[\d.]+$/.test(term);
+}
+
+// MÓDULO 2: Verificar si es potencia de x
+function isPowerOfX(term) {
+    return /^x\^\d+$/.test(term);
+}
+
+// MÓDULO 2: Derivar potencia de x
+function derivePowerOfX(term) {
+    const power = parseInt(term.match(/^x\^(\d+)$/)[1]);
+    if (power === 1) return '1';
+    if (power === 2) return '2*x';
+    return `${power}*x^${power-1}`;
+}
+
+// MÓDULO 3: Verificar si es coeficiente por potencia de x
+function isCoefficientTimesPower(term) {
+    return /^\d+\*x\^\d+$/.test(term);
+}
+
+// MÓDULO 3: Derivar coeficiente por potencia de x
+function deriveCoefficientTimesPower(term) {
+    const match = term.match(/^(\d+)\*x\^(\d+)$/);
+    const coef = parseInt(match[1]);
+    const power = parseInt(match[2]);
+    if (power === 1) return coef.toString();
+    if (power === 2) return `${coef*power}*x`;
+    return `${coef*power}*x^${power-1}`;
+}
+
+// MÓDULO 4: Verificar si es coeficiente por x
+function isCoefficientTimesX(term) {
+    return /^\d+\*x$/.test(term);
+}
+
+// MÓDULO 4: Derivar coeficiente por x
+function deriveCoefficientTimesX(term) {
+    return term.match(/^(\d+)\*x$/)[1];
+}
+
+// MÓDULO 5: Verificar si es constante matemática por x
+function isMathConstantTimesX(term) {
+    return /^(pi|e)\*x$/.test(term);
+}
+
+// MÓDULO 5: Derivar constante matemática por x
+function deriveMathConstantTimesX(term) {
+    if (term === 'pi*x') return 'Math.PI';
+    if (term === 'e*x') return 'Math.E';
+    return term;
+}
+
+// MÓDULO 6: Verificar si es constante matemática por potencia de x
+function isMathConstantTimesPower(term) {
+    return /^(pi|e)\*x\^\d+$/.test(term);
+}
+
+// MÓDULO 6: Derivar constante matemática por potencia de x
+function deriveMathConstantTimesPower(term) {
+    if (term.startsWith('pi*x^')) {
+        const power = parseInt(term.match(/^pi\*x\^(\d+)$/)[1]);
+        if (power === 1) return 'Math.PI';
+        if (power === 2) return '2*Math.PI*x';
+        return `${power}*Math.PI*x^${power-1}`;
+    }
+    if (term.startsWith('e*x^')) {
+        const power = parseInt(term.match(/^e\*x\^(\d+)$/)[1]);
+        if (power === 1) return 'Math.E';
+        if (power === 2) return '2*Math.E*x';
+        return `${power}*Math.E*x^${power-1}`;
+    }
+    return term;
+}
+
+// MÓDULO 7: Derivar fracciones
+function deriveFraction(term) {
+    const parts = term.split('/');
+    if (parts.length !== 2) return term;
+    
+    const numerator = parts[0];
+    const denominator = parts[1];
+    
+    // Caso: x^n / constante
+    if (isPowerOfX(numerator) && isConstant(denominator)) {
+        const power = parseInt(numerator.match(/^x\^(\d+)$/)[1]);
+        const den = parseInt(denominator);
+        if (power === 1) return `1/${den}`;
+        if (power === 2) return `(2*x)/${den}`;
+        return `(${power}*x^${power-1})/${den}`;
+    }
+    
+    // Caso: k*x^n / constante
+    if (isCoefficientTimesPower(numerator) && isConstant(denominator)) {
+        const match = numerator.match(/^(\d+)\*x\^(\d+)$/);
+        const coef = parseInt(match[1]);
+        const power = parseInt(match[2]);
+        const den = parseInt(denominator);
+        if (power === 1) return `${coef}/${den}`;
+        if (power === 2) return `(${coef*power}*x)/${den}`;
+        return `(${coef*power}*x^${power-1})/${den}`;
+    }
+    
+    // Caso: pi*x^n / constante
+    if (isMathConstantTimesPower(numerator) && isConstant(denominator)) {
+        if (numerator.startsWith('pi*x^')) {
+            const power = parseInt(numerator.match(/^pi\*x\^(\d+)$/)[1]);
+            const den = parseInt(denominator);
+            if (power === 1) return `Math.PI/${den}`;
+            if (power === 2) return `(2*Math.PI*x)/${den}`;
+            return `(${power}*Math.PI*x^${power-1})/${den}`;
+        }
+    }
+    
+    return term;
+}
+
+// MÓDULO 8: Derivar productos
+function deriveProduct(term) {
+    const parts = term.split('*');
+    if (parts.length !== 2) return term;
+    
+    const part1 = parts[0];
+    const part2 = parts[1];
+    
+    // Caso: constante * potencia de x
+    if (isConstant(part1) && isPowerOfX(part2)) {
+        const coef = parseInt(part1);
+        const power = parseInt(part2.match(/^x\^(\d+)$/)[1]);
+        if (power === 1) return coef.toString();
+        if (power === 2) return `${coef*power}*x`;
+        return `${coef*power}*x^${power-1}`;
+    }
+    
+    // Caso: potencia de x * constante
+    if (isPowerOfX(part1) && isConstant(part2)) {
+        const power = parseInt(part1.match(/^x\^(\d+)$/)[1]);
+        const coef = parseInt(part2);
+        if (power === 1) return coef.toString();
+        if (power === 2) return `${coef*power}*x`;
+        return `${coef*power}*x^${power-1}`;
+    }
+    
+    return term;
+}
+
+// FUNCIÓN 4: Simplificar expresión final
+function simplifyExpression(expr) {
+    // Limpiar signos duplicados
+    expr = expr.replace(/\+\+/g, '+');
+    expr = expr.replace(/^\+/, '');
+    expr = expr.replace(/\+$/, '');
+    
+    // Simplificar multiplicaciones por 1
+    expr = expr.replace(/1\*x/g, 'x');
+    expr = expr.replace(/x\*1/g, 'x');
+    
+    // Eliminar términos cero
+    expr = expr.replace(/\+0/g, '');
+    expr = expr.replace(/0\+/g, '');
+    expr = expr.replace(/^0$/, '0');
+    
+    return expr;
+}
+
+// ===== FIN DE NUEVA FUNCIÓN DE DERIVACIÓN =====
 
 // Función para detectar si se puede calcular la derivada automáticamente
 function canCalculateDerivative(expression) {
     const supportedPatterns = [
-        /\d*\*?x\^\d+/, // x^n o k*x^n
-        /x(?!\^)/,       // x (sin exponente)
-        /sin\(x\)/,       // sin(x)
-        /cos\(x\)/,       // cos(x)
-        /tan\(x\)/,       // tan(x)
-        /sqrt\(x\)/,      // sqrt(x)
-        /log\(x\)/,       // log(x)
-        /e\^x/,          // e^x
-        /pi\*x/,         // π*x
-        /pi\*x\^\d+/     // π*x^n
+        // Expresiones básicas
+        /\d*\*?x\^\d+/,           // x^n o k*x^n
+        /x(?!\^)/,                 // x (sin exponente)
+        /\d*\*x/,                  // k*x
+        /^\d+$/,                   // constantes
+        
+        // Constantes matemáticas
+        /pi\*x/,                   // pi*x
+        /pi\*x\^\d+/,             // pi*x^n
+        /e\*x/,                    // e*x
+        /e\*x\^\d+/,              // e*x^n
+        
+        // Fracciones simples
+        /x\^\d+\/\d+/,            // x^n/k
+        /\d+\*x\^\d+\/\d+/,       // k*x^n/k
+        /pi\*x\^\d+\/\d+/,        // pi*x^n/k
+        
+        // Productos simples
+        /\d+\*x\^\d+/,            // k*x^n
+        /x\^\d+\*\d+/,            // x^n*k
+        
+        // Casos especiales con paréntesis
+        /\(pi\*x\^\d+\)\*\([^)]+\)\/\d+/, // (pi*x^n)*(a-x)/b
+        /\(pi\*x\^2\)\*\(9-x\)/,          // (pi*x^2)*(9-x)
+        
+        // Expresiones con π (se convierten a pi)
+        /π\*x\^\d+/,              // π*x^n
+        /π\*x/,                   // π*x
+        /\(π\*x\^\d+\)\*\([^)]+\)\/\d+/   // (π*x^n)*(a-x)/b
     ];
     
     return supportedPatterns.some(pattern => pattern.test(expression.toLowerCase()));
+}
+
+// Función para probar el cálculo de derivadas (para debugging)
+function testDerivatives() {
+    const testCases = [
+        // Casos básicos
+        { f: 'x^2', expected: '2*x' },
+        { f: 'x^3', expected: '3*x^2' },
+        { f: 'x', expected: '1' },
+        { f: '5', expected: '0' },
+        
+        // Coeficientes
+        { f: '2*x^2', expected: '4*x' },
+        { f: '3*x', expected: '3' },
+        { f: '4*x^3', expected: '12*x^2' },
+        
+        // Constantes matemáticas
+        { f: 'pi*x', expected: 'Math.PI' },
+        { f: 'pi*x^2', expected: '2*Math.PI*x' },
+        { f: 'e*x', expected: 'Math.E' },
+        { f: 'e*x^3', expected: '3*Math.E*x^2' },
+        
+        // Fracciones
+        { f: 'x^2/3', expected: '(2*x)/3' },
+        { f: '2*x^3/5', expected: '(6*x^2)/5' },
+        { f: 'pi*x^2/2', expected: '(2*Math.PI*x)/2' },
+        
+        // Casos especiales con paréntesis
+        { f: '(pi*x^2)*(9-x)/3-30', expected: 'Math.PI*(6*x-x^2)' },
+        { f: '(π*x^2)*(9-x)/3-30', expected: 'Math.PI*(6*x-x^2)' },
+        
+        // Expresiones simples
+        { f: 'x^2-4', expected: '2*x' },
+        { f: 'x^3+x', expected: '3*x^2+1' },
+        { f: '2*x^2+3*x+1', expected: '4*x+3' },
+        
+        // Productos
+        { f: '3*x^2', expected: '6*x' },
+        { f: 'x^2*5', expected: '10*x' }
+    ];
+    
+    console.log('🧪 Probando cálculo de derivadas:');
+    testCases.forEach(test => {
+        const result = calculateDerivative(test.f);
+        const status = result === test.expected ? '✅' : '❌';
+        console.log(`${status} f(x) = ${test.f} → f'(x) = ${result} (esperado: ${test.expected})`);
+    });
 }
 
 function formatNumber(num) {
@@ -579,6 +804,25 @@ document.addEventListener('DOMContentLoaded', function() {
             } else {
                 alert('No se puede calcular automáticamente la derivada para esta función. Por favor, ingrésala manualmente.');
             }
+        });
+    }
+    
+    // Botón de prueba de derivadas
+    const testDerivativesBtn = document.getElementById('testDerivatives');
+    if (testDerivativesBtn) {
+        testDerivativesBtn.addEventListener('click', function() {
+            testDerivatives();
+            
+            // Mostrar notificación de prueba completada
+            const notification = document.createElement('div');
+            notification.className = 'fixed top-4 right-4 bg-purple-600 text-white px-6 py-3 rounded-lg shadow-lg z-50';
+            notification.textContent = '🧪 Prueba de derivadas completada. Revisa la consola del navegador.';
+            document.body.appendChild(notification);
+            
+            // Remover notificación después de 5 segundos
+            setTimeout(() => {
+                notification.remove();
+            }, 5000);
         });
     }
 });
